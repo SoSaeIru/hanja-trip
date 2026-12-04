@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="한자여행">
+<title>나의 한자여행</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Noto+Serif+KR:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* 디자인 규칙: 배경 1색 + 메인 1색 + 연한 보조 1색. 버튼은 메인(.pri 채움)과 보조(.sub/.ibtn 연한 채움)두 종류.
+   아이콘은 같은 굵기의 둥근 선 SVG(ic()), 이모지 없음. 틀린 답·"아직 몰라"는 빨강 대신 연한 보조색.
+   테마(data-skin): carrot 토끼와 당근 / meadow 봄 들판 / petal 파스텔 분홍. 각 테마에 다크 모드 색도 있음.
+   글씨 대비: 라이트 모드 메인색은 흰 글씨와 4.5:1 이상이 되도록 조금 진하게 잡았다. */
+:root{color-scheme:light dark;--r:22px;
+ --bg:light-dark(#FFF7EC,#1E1712);--card:light-dark(#FFFFFF,#2A211B);--ink:light-dark(#4A3426,#F5E9DF);--soft:light-dark(#8A6A55,#C9B3A3);
+ --pri:light-dark(#C4540F,#FF8A45);--priInk:light-dark(#FFFFFF,#2A1406);--tint:light-dark(#FFE3C7,#4A3020);--tintInk:light-dark(#8F400F,#FFD2AE);
+ --shadow:light-dark(#F4DFC6,#120D0A);--item:#F28C3A;--ear:#FFC9B5;--furLine:#EAD9C6}
+:root[data-skin=meadow]{--bg:light-dark(#EEF6FF,#0F1A24);--card:light-dark(#FFFFFF,#18263A);--ink:light-dark(#22384B,#E3EEF8);--soft:light-dark(#5B7186,#9FB4C7);
+ --pri:light-dark(#277A4C,#5CCB8B);--priInk:light-dark(#FFFFFF,#06210F);--tint:light-dark(#DCF1E2,#1F3F2C);--tintInk:light-dark(#1D6B3D,#BDEFCF);
+ --shadow:light-dark(#D3E3F3,#0A121A);--item:#FFC93C;--ear:#FFC9D2;--furLine:#D3E0EC}
+:root[data-skin=petal]{--r:30px;--bg:light-dark(#FFF3F6,#22141A);--card:light-dark(#FFFFFF,#301E26);--ink:light-dark(#4B2A36,#F7E6EC);--soft:light-dark(#8A6371,#CFAAB8);
+ --pri:light-dark(#C2466F,#FF7FA6);--priInk:light-dark(#FFFFFF,#330B19);--tint:light-dark(#FFE0EA,#4D2635);--tintInk:light-dark(#93284E,#FFC7D8);
+ --shadow:light-dark(#F4D3DD,#160B10);--item:#B7A3EE;--ear:#FFB8C9;--furLine:#F0D6DE}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;-webkit-tap-highlight-color:transparent;transition:background .3s}
+.wrap{max-width:720px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 18px max(40px,env(safe-area-inset-bottom))}
+.hz{font-family:"Noto Serif KR","Apple SD Gothic Neo",serif;font-weight:800}
+.j,h1,h2,h3,button,.big-score,.hun,.tag,.pill,.cnt{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400}
+button.hz{font-family:"Noto Serif KR","Apple SD Gothic Neo",serif;font-weight:800}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+header h1{font-size:21px;margin:0;flex:1;line-height:1.15}
+header small{display:block;color:var(--soft);font-size:13px;font-family:"Gowun Dodum",sans-serif}
+.logo{width:44px;height:44px;border-radius:14px;background:var(--tint);color:var(--pri);display:grid;place-items:center;flex:none}
+.logo svg.i{width:28px;height:28px}
+select,button,textarea{font-size:inherit;color:inherit}
+select{background:var(--tint);color:var(--tintInk);border:0;border-radius:20px;padding:0 12px;min-height:44px;font-family:Jua,sans-serif;font-size:16px}
+button{cursor:pointer;border:0;border-radius:calc(var(--r) - 4px);min-height:48px;padding:10px 16px;background:var(--card);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:17px}
+button:focus-visible,select:focus-visible,.flip:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+button:active{transform:translateY(1px)}
+button:disabled{cursor:default}
+.pri{background:var(--pri);color:var(--priInk);font-size:20px;min-height:56px}
+.sub{background:var(--tint);color:var(--tintInk)}
+.ibtn{width:44px;min-height:44px;height:44px;padding:0;background:var(--tint);color:var(--tintInk)}
+.wide{width:100%;margin-top:12px}
+/* 홈 */
+.hero{background:var(--card);border-radius:calc(var(--r) + 6px);padding:20px;box-shadow:0 6px 0 var(--shadow);display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:6px 10px;align-items:center}
+.hero h2{font-size:32px;line-height:1.15;margin:2px 0 0}
+.hero h2 em{font-style:normal;color:var(--pri)}
+.hero p{margin:0;color:var(--soft);font-size:15px}
+.hero .pri{grid-column:1/-1;width:100%}
+.bubble{background:var(--tint);color:var(--tintInk);border-radius:16px;padding:8px 12px;font-size:14px;margin-bottom:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;grid-column:1/-1}
+.chip{width:44px;height:44px;border-radius:14px;background:var(--tint);color:var(--tintInk);display:grid;place-items:center;font-size:22px}
+.chip.more{font:16px Jua,sans-serif}
+.rab{width:120px;height:138px;display:block;flex:none}
+.rab.sm{width:64px;height:74px}.rab.big{width:150px;height:172px;margin:0 auto}
+.rab.hop{animation:hop .6s ease 2}
+@keyframes hop{30%{transform:translateY(-14px)}60%{transform:translateY(0)}}
+.weekhead{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--soft);margin:18px 0 8px}
+.stamps{display:flex;gap:6px;overflow-x:auto;padding:3px 3px 6px;scrollbar-width:none}
+.stamps::-webkit-scrollbar{display:none}
+.st{flex:none;width:44px;height:48px;border-radius:14px;background:var(--tint);color:var(--tintInk);display:grid;place-items:center;font-family:Jua,sans-serif;font-size:14px}
+.st.on{background:var(--pri);color:var(--priInk)}
+.st.today{outline:2px dashed var(--pri);outline-offset:2px}
+.sec{font-size:15px;color:var(--soft);margin:22px 0 8px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;padding:14px 16px;border-radius:var(--r);min-height:104px;gap:6px;box-shadow:0 4px 0 var(--shadow)}
+.tile .ic{width:38px;height:38px;border-radius:12px;background:var(--tint);color:var(--pri);display:grid;place-items:center}
+.tile strong{font-weight:400;font-size:18px}
+.tile span.s{font-size:13px;color:var(--soft);font-family:"Gowun Dodum",sans-serif}
+.tile .bar{width:100%}
+.bar{height:12px;border-radius:6px;background:var(--tint);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;border-radius:6px;background:var(--pri)}
+/* 공부 화면 */
+.top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.top .bar{flex:1;margin:0}
+.top b{font-family:Jua,sans-serif;font-weight:400}
+.talk{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+.talk .bubble{margin:0;font-size:15px}
+.card{background:var(--card);border-radius:calc(var(--r) + 6px);padding:22px 18px;text-align:center;box-shadow:0 6px 0 var(--shadow);display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:12px}
+.tag{align-self:center;font-size:14px;color:var(--tintInk);background:var(--tint);border-radius:12px;padding:3px 12px}
+/* 뒤집는 카드 */
+.flip{perspective:1400px;cursor:pointer;-webkit-user-select:none;user-select:none;border-radius:calc(var(--r) + 6px)}
+.flip-in{display:grid;transition:transform .65s cubic-bezier(.35,.1,.25,1);transform-style:preserve-3d;-webkit-transform-style:preserve-3d}
+.flip.on .flip-in{transform:rotateY(180deg)}
+.face{grid-area:1/1;min-height:360px;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.face.back{transform:rotateY(180deg)}
+.flip:not(.on) .back,.flip.on .front{pointer-events:none}
+.big{font-size:clamp(110px,32vw,160px);line-height:1;color:var(--ink)}
+.hint{font:16px Jua,sans-serif;color:var(--soft);display:flex;align-items:center;justify-content:center;gap:6px}
+.mini{font-size:84px;line-height:1;color:var(--ink)}
+.hun{font-size:36px;display:flex;align-items:center;justify-content:center;gap:12px}
+.hun b{color:var(--pri);font-weight:400}
+.spk{width:48px;height:48px;min-height:48px;color:var(--pri)}
+.note{font-size:14px;background:var(--bg);border-radius:12px;padding:8px 10px;color:var(--soft)}
+.words{display:grid;gap:8px;text-align:left}
+.word{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg);border-radius:16px;padding:6px 6px 6px 16px}
+.word .hz{font-size:22px}
+.word .rd{font:19px Jua,sans-serif;margin-left:6px}
+.word button{width:40px;min-height:40px;height:40px;padding:0;background:var(--card);color:var(--pri)}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px;transition:opacity .3s}
+.row button{min-height:60px;font-size:20px;border-radius:calc(var(--r) - 2px)}
+.row.off{opacity:0;visibility:hidden}
+/* 문제 */
+.q{font-size:20px;margin:0}
+.qbig{font-size:clamp(64px,20vw,110px);line-height:1.1;color:var(--ink)}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.choices button{min-height:70px;font-size:21px;border-radius:calc(var(--r) - 2px);box-shadow:0 4px 0 var(--shadow)}
+.choices .hz{font-size:36px}
+.choices .ok{background:var(--pri);color:var(--priInk)}
+.choices .no{background:var(--tint);color:var(--tintInk);opacity:.75}
+.fb{display:flex;gap:10px;align-items:center}
+.fb>div{flex:1}
+.fb b{font:19px Jua,sans-serif;font-weight:400}
+.ans{display:inline-block;background:var(--tint);color:var(--tintInk);border-radius:10px;padding:1px 10px;margin:3px 2px}
+.ans:not(.hz){font-family:Jua,sans-serif}
+/* 결과 */
+.result{align-items:center}
+.result h2{margin:0;font-size:28px;line-height:1.25}
+.result .q b{color:var(--pri);font-family:Jua,sans-serif;font-weight:400}
+.result button{width:100%}
+.big-score{font-size:64px;line-height:1;margin:6px 0;color:var(--pri)}
+.big-score small{font-size:24px;color:var(--soft)}
+.pill{display:inline-block;padding:4px 14px;border-radius:99px;font-size:16px}
+.pass{background:var(--pri);color:var(--priInk)}.fail{background:var(--tint);color:var(--tintInk)}
+.wl{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.wl li{display:flex;gap:12px;align-items:center;background:var(--bg);border-radius:16px;padding:10px 12px;font-size:16px}
+.wl .qb{font-size:24px;flex:none;max-width:45%}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
+.confetti i{position:absolute;top:-24px;width:10px;height:16px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(760deg)}}
+/* 보호자·꾸미기 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
+.cell{aspect-ratio:1;border-radius:12px;display:grid;place-items:center;font-size:24px;background:var(--bg);color:var(--soft)}
+.cell.b1{background:var(--tint);color:var(--tintInk)}.cell.b3{background:var(--pri);color:var(--priInk)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--soft);margin:8px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:4px;vertical-align:-1px}
+.panel{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:0 4px 0 var(--shadow);margin-bottom:14px}
+.panel h3{margin:0 0 8px;font-size:19px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:6px 4px;border-bottom:1px solid var(--tint);text-align:left}
+td.n{text-align:right;white-space:nowrap}
+textarea{width:100%;min-height:80px;border-radius:12px;border:0;background:var(--bg);padding:10px;font-size:16px;font-family:inherit}
+.muted{color:var(--soft);font-size:14px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{min-height:44px;background:var(--tint);color:var(--tintInk)}
+.seg .on{background:var(--pri);color:var(--priInk)}
+.nm{flex:1;min-height:52px;border:0;border-radius:16px;background:var(--bg);color:var(--ink);padding:0 16px;font:20px Jua,sans-serif;text-align:center;min-width:0}
+.seg .nm{min-height:44px;font-size:18px}
+.skins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.skin{flex-direction:column;gap:6px;padding:12px 6px;min-height:96px;background:var(--bg);border-radius:18px;font-size:15px;outline:3px solid transparent}
+.skin.on{outline-color:var(--pri)}
+.dots{display:flex;gap:4px}.dots i{width:18px;height:18px;border-radius:50%;display:block}
+@media (max-width:480px){.hero{grid-template-columns:minmax(0,1fr) 96px}.rab:not(.sm):not(.big){width:96px;height:110px}.hero h2{font-size:27px}}
+@media (prefers-reduced-motion:reduce){.rab.hop{animation:none}body{transition:none}.flip-in{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">불러오는 중…</div>
+
+<script>
+{
+/* ---------- 데이터: 급수별로 이 블록만 바꾸면 됩니다 ---------- */
+const THEMES8=["숫자 세상","자연 친구","크기와 방향","우리 가족","학교생활","생활 속 한자","우리나라와 사회"];
+const RAW8=`一|한|일|0|一月:일월,一生:일생,十一:십일
+二|두|이|0|二月:이월,十二:십이,二十:이십
+三|석|삼|0|三月:삼월,三寸:삼촌,三十:삼십
+四|넉|사|0|四月:사월,四寸:사촌,四十:사십
+五|다섯|오|0|五月:오월,五十:오십,五日:오일
+六|여섯|륙|0|六月:유월,六十:육십,六日:육일|낱말 첫머리에서는 '육'(六十 육십). 六月은 특별히 '유월'로 읽어요.
+七|일곱|칠|0|七月:칠월,七十:칠십,七日:칠일
+八|여덟|팔|0|八月:팔월,八十:팔십,八寸:팔촌
+九|아홉|구|0|九月:구월,九十:구십,九日:구일
+十|열|십|0|十日:십일,十萬:십만,十月:시월|十月은 '십월'이 아니라 '시월'로 읽어요.
+日|날|일|1|生日:생일,日月:일월,一日:일일
+月|달|월|1|一月:일월,三月:삼월,五月:오월
+火|불|화|1|火山:화산,火曜日:화요일
+水|물|수|1|山水:산수,水門:수문,水曜日:수요일
+木|나무|목|1|土木:토목,木曜日:목요일
+金|쇠|금|1|白金:백금,年金:연금,金曜日:금요일|사람의 성으로 쓰일 때는 '김'이라고 읽어요.
+土|흙|토|1|國土:국토,土木:토목,土曜日:토요일
+山|메|산|1|火山:화산,南山:남산,靑山:청산
+大|큰|대|2|大門:대문,大王:대왕,大韓民國:대한민국
+小|작을|소|2|大小:대소,小國:소국,中小:중소
+中|가운데|중|2|中國:중국,中年:중년,中學生:중학생
+外|바깥|외|2|外國:외국,外三寸:외삼촌,外國人:외국인
+東|동녘|동|2|東門:동문,東大門:동대문,東西南北:동서남북
+西|서녘|서|2|東西:동서,西門:서문,西山:서산
+南|남녘|남|2|南山:남산,南北:남북,南大門:남대문
+北|북녘|북|2|北韓:북한,南北:남북,東北:동북
+長|긴|장|2|校長:교장,長女:장녀,長兄:장형
+人|사람|인|3|人生:인생,軍人:군인,外國人:외국인
+父|아비|부|3|父母:부모,父女:부녀,父兄:부형
+母|어미|모|3|父母:부모,母女:모녀,母國:모국
+兄|형|형|3|兄弟:형제,長兄:장형,父兄:부형
+弟|아우|제|3|兄弟:형제,弟子:제자,子弟:자제
+女|계집|녀|3|女王:여왕,長女:장녀,母女:모녀|낱말 첫머리에서는 '여'로 읽어요(女王 여왕).
+學|배울|학|4|學校:학교,學生:학생,學年:학년
+校|학교|교|4|學校:학교,校門:교문,校長:교장
+敎|가르칠|교|4|敎室:교실,敎生:교생
+生|날|생|4|學生:학생,先生:선생,生日:생일
+年|해|년|4|學年:학년,中年:중년,生年月日:생년월일|낱말 첫머리에서는 '연'으로 읽어요(年金 연금).
+室|집|실|4|敎室:교실,王室:왕실,室外:실외
+門|문|문|4|大門:대문,校門:교문,東大門:동대문
+白|흰|백|5|白金:백금,白人:백인,白軍:백군
+靑|푸를|청|5|靑年:청년,靑山:청산,靑軍:청군
+先|먼저|선|5|先生:선생,先金:선금,先王:선왕
+寸|마디|촌|5|三寸:삼촌,四寸:사촌,外三寸:외삼촌
+萬|일만|만|5|十萬:십만,萬一:만일,萬民:만민
+國|나라|국|6|韓國:한국,外國:외국,中國:중국
+韓|한국|한|6|韓國:한국,北韓:북한,大韓民國:대한민국
+民|백성|민|6|國民:국민,民生:민생,萬民:만민
+王|임금|왕|6|女王:여왕,大王:대왕,王國:왕국
+軍|군사|군|6|國軍:국군,軍人:군인,靑軍:청군`;
+
+const parse=(raw)=>raw.trim().split('\n').map(l=>{const [h,hun,eum,t,w,note]=l.split('|');return{h,hun,eum,t:+t,note:note||'',words:w.split(',').map(x=>{const [wh,r]=x.split(':');return{wh,r}})}});
+
+/* 7급 = 8급 50자 + 준7급 50자 + 7급 50자 (총 150자). 테마 1~6 */
+const THEMES7=["8급 한자 복습","집과 생활","몸과 움직임","방향과 시간","자연과 계절","마을과 사람","글과 셈"];
+const RAW7=`家|집|가|1|家門:가문,家長:가장,國家:국가
+間|사이|간|3|時間:시간,中間:중간,人間:인간
+江|강|강|4|江山:강산,漢江:한강,江南:강남
+車|수레|거/차|1|自動車:자동차,人力車:인력거,下車:하차|'차'(자동차)로도, '거'(인력거)로도 읽어요.
+工|장인|공|1|工場:공장,人工:인공,工事:공사
+空|빌|공|4|空間:공간,空氣:공기,上空:상공
+氣|기운|기|4|空氣:공기,電氣:전기,人氣:인기
+記|기록할|기|6|日記:일기,記事:기사,記入:기입
+男|사내|남|5|男子:남자,長男:장남,男女:남녀
+內|안|내|3|室內:실내,校內:교내,國內:국내
+農|농사|농|5|農夫:농부,農村:농촌,農場:농장
+答|대답|답|6|問答:문답,正答:정답,答紙:답지
+道|길|도|5|車道:차도,人道:인도,水道:수도
+動|움직일|동|2|動物:동물,自動車:자동차,活動:활동
+力|힘|력|2|火力:화력,電力:전력,力道:역도|낱말 첫머리에서는 '역'으로 읽어요(力道 역도).
+立|설|립|2|國立:국립,自立:자립,立春:입춘|낱말 첫머리에서는 '입'으로 읽어요(立春 입춘).
+每|매양|매|3|每日:매일,每年:매년,每月:매월
+名|이름|명|6|名門:명문,名物:명물,有名:유명
+物|물건|물|1|動物:동물,植物:식물,名物:명물
+方|모|방|3|四方:사방,東方:동방,地方:지방
+不|아닐|불|6|不安:불안,不孝:불효,不足:부족|ㄷ·ㅈ으로 시작하는 글자 앞에서는 '부'로 읽어요(不足 부족).
+事|일|사|1|人事:인사,工事:공사,記事:기사
+上|윗|상|3|上下:상하,世上:세상,上空:상공
+姓|성|성|5|姓名:성명,百姓:백성,同姓:동성
+世|인간|세|5|世上:세상,世間:세간,出世:출세
+手|손|수|2|手足:수족,歌手:가수,木手:목수
+時|때|시|3|時間:시간,同時:동시,每時:매시
+市|저자|시|5|市長:시장,市民:시민,市內:시내
+食|밥/먹을|식|1|食事:식사,食口:식구,韓食:한식
+安|편안|안|6|安全:안전,不安:불안,平安:평안
+午|낮|오|3|午前:오전,午後:오후,正午:정오
+右|오를/오른|우|3|左右:좌우,右手:우수
+子|아들|자|5|子女:자녀,母子:모자,王子:왕자
+自|스스로|자|2|自立:자립,自動:자동,自然:자연
+場|마당|장|1|工場:공장,市場:시장,農場:농장
+電|번개|전|1|電氣:전기,電話:전화,電車:전차
+前|앞|전|3|午前:오전,前後:전후,生前:생전
+全|온전|전|6|安全:안전,全國:전국,全力:전력
+正|바를|정|6|正答:정답,正直:정직,正門:정문
+足|발|족|2|手足:수족,不足:부족,足下:족하
+左|왼|좌|3|左右:좌우,左手:좌수
+直|곧을|직|6|正直:정직,直立:직립,直前:직전
+平|평평할|평|4|平地:평지,平安:평안,平日:평일
+下|아래|하|3|上下:상하,地下:지하,下車:하차
+漢|한수/한나라|한|6|漢江:한강,漢字:한자,漢文:한문
+海|바다|해|4|海水:해수,東海:동해,海外:해외
+話|말씀|화|6|電話:전화,手話:수화
+活|살|활|2|活動:활동,生活:생활,活力:활력
+孝|효도|효|5|孝道:효도,孝子:효자,不孝:불효
+後|뒤|후|3|午後:오후,前後:전후,後門:후문
+歌|노래|가|6|歌手:가수,校歌:교가,國歌:국가
+口|입|구|2|食口:식구,入口:입구,出口:출구
+旗|기|기|5|國旗:국기,校旗:교기,白旗:백기
+同|한가지|동|5|同生:동생,同時:동시,同名:동명
+洞|골|동|5|洞口:동구,洞里:동리,洞長:동장|'밝을 통'으로 읽을 때도 있어요.
+冬|겨울|동|4|立冬:입동,三冬:삼동,春夏秋冬:춘하추동
+登|오를|등|2|登山:등산,登校:등교,登場:등장
+來|올|래|3|來日:내일,來年:내년,外來:외래|낱말 첫머리에서는 '내'로 읽어요(來日 내일).
+老|늙을|로|5|老人:노인,老少:노소,村老:촌로|낱말 첫머리에서는 '노'로 읽어요(老人 노인).
+里|마을|리|5|里長:이장,洞里:동리,千里:천리|낱말 첫머리에서는 '이'로 읽어요(里長 이장).
+林|수풀|림|4|山林:산림,農林:농림
+面|낯|면|2|面前:면전,地面:지면,前面:전면
+命|목숨|명|6|生命:생명,人命:인명,命中:명중
+文|글월|문|6|文字:문자,漢文:한문,文學:문학
+問|물을|문|6|問答:문답,學問:학문,自問:자문
+百|일백|백|6|百姓:백성,百方:백방,數百:수백
+夫|지아비|부|5|農夫:농부,夫人:부인,工夫:공부
+算|셈|산|6|算數:산수,心算:심산
+色|빛|색|4|白色:백색,靑色:청색,同色:동색
+夕|저녁|석|3|秋夕:추석,七夕:칠석,夕食:석식
+少|적을|소|5|少女:소녀,老少:노소,少年:소년
+所|바|소|1|場所:장소,住所:주소,所有:소유
+數|셈|수|6|算數:산수,數學:수학,數字:숫자
+植|심을|식|4|植物:식물,植木日:식목일
+心|마음|심|6|中心:중심,安心:안심,一心:일심
+語|말씀|어|6|國語:국어,外國語:외국어,語學:어학
+然|그럴|연|4|自然:자연,天然:천연
+有|있을|유|6|有名:유명,所有:소유,有力:유력
+育|기를|육|6|敎育:교육,生育:생육
+邑|고을|읍|5|邑內:읍내,邑長:읍장,邑民:읍민
+入|들|입|2|入口:입구,入學:입학,出入:출입
+字|글자|자|6|漢字:한자,文字:문자,數字:숫자
+祖|할아비|조|5|祖父:조부,祖母:조모,祖國:조국
+住|살|주|1|住所:주소,住民:주민,安住:안주
+主|임금/주인|주|5|主人:주인,主食:주식,自主:자주
+重|무거울|중|2|重力:중력,重大:중대,所重:소중
+紙|종이|지|6|答紙:답지,白紙:백지,休紙:휴지
+地|따|지|4|地下:지하,天地:천지,土地:토지
+千|일천|천|6|千年:천년,千里:천리,千萬:천만
+天|하늘|천|4|天地:천지,天國:천국,天然:천연
+川|내|천|4|山川:산천,春川:춘천
+草|풀|초|4|草木:초목,花草:화초,草家:초가
+村|마을|촌|5|農村:농촌,村長:촌장,江村:강촌
+秋|가을|추|4|秋夕:추석,春秋:춘추,立秋:입추
+春|봄|춘|4|立春:입춘,春秋:춘추,靑春:청춘
+出|날|출|2|出口:출구,出入:출입,外出:외출
+便|편할|편|1|便安:편안,便紙:편지,小便:소변|'똥오줌 변'으로도 읽어요(小便 소변).
+夏|여름|하|4|立夏:입하,春夏秋冬:춘하추동
+花|꽃|화|4|花草:화초,國花:국화,生花:생화
+休|쉴|휴|1|休日:휴일,休學:휴학,休紙:휴지`;
+
+/* 7급 시험 유형용 자료 */
+const ANTO="上下 左右 前後 內外 東西 南北 大小 出入 問答 手足 天地 春秋 男女 老少 父母 兄弟 日月 水火 敎學 夏冬".split(' ');
+const IDIOMS=[["東問西答","동문서답"],["春夏秋冬","춘하추동"],["東西南北","동서남북"],["上下左右","상하좌우"],["男女老少","남녀노소"],["山川草木","산천초목"],["自問自答","자문자답"],["不老長生","불로장생"],["八道江山","팔도강산"],["十中八九","십중팔구"],["一日三秋","일일삼추"],["安心立命","안심입명"]];
+const MEAN=[["父母","아버지와 어머니"],["兄弟","형과 아우"],["上下","위와 아래"],["春秋","봄과 가을"],["山川","산과 내"],["手足","손과 발"],["男女","남자와 여자"],["天地","하늘과 땅"],["花草","꽃과 풀"],["出入","나가고 들어옴"],["問答","묻고 대답함"],["入口","들어가는 곳"],["出口","나가는 곳"],["白紙","흰 종이"],["國旗","나라를 나타내는 깃발"],["校歌","학교의 노래"],["登山","산에 오름"],["下車","차에서 내림"],["每日","날마다"],["生日","태어난 날"],["自立","스스로 섬"],["平地","평평한 땅"],["地下","땅의 아래"],["食口","한집에서 함께 사는 사람"]];
+const INFER=[["나는 날마다 잠자기 전에 ( )를 써요.","日記"],["추석에는 온 ( )가 모여 송편을 빚어요.","食口"],["비가 와서 ( )에서 놀았어요.","室內"],["( )를 건널 때는 좌우를 잘 살펴요.","車道"],["할머니께 ( )를 걸어 안부를 여쭈었어요.","電話"],["4월 5일 ( )에는 나무를 심어요.","植木日"],["( ) 선생님께서 운동장에서 상을 주셨어요.","校長"],["주말에 아빠와 ( )을 해서 산꼭대기에 올랐어요.","登山"],["수업이 끝나고 ( )에서 엄마를 만났어요.","校門"],["시험지의 ( )을 맞혀서 기분이 좋아요.","正答"],["강아지와 고양이는 ( )이에요.","動物"],["꽃과 나무는 ( )이에요.","植物"],["할아버지가 사시는 ( )에는 논과 밭이 많아요.","農村"],["운동장에서 ( )를 부르며 태극기를 바라봐요.","國歌"],["서울 한가운데로 ( )이 흘러요.","漢江"],["길을 건널 때는 ( )을 위해 손을 들어요.","安全"],["오늘은 학교에 가지 않는 ( )이에요.","休日"],["아빠의 아버지는 나의 ( )예요.","祖父"],["바다 건너 다른 나라를 ( )이라고 해요.","外國"],["낮 12시 전은 ( ), 12시 뒤는 오후예요.","午前"],["음력 8월 15일은 ( )이에요.","秋夕"],["숲속 맑은 ( )를 마시니 상쾌해요.","空氣"]];
+
+const LEVELS={
+  "8":{key:"8",short:"8급",title:"8급 배정한자 50자",themes:THEMES8,chars:parse(RAW8),
+    exam:{name:"8급 모의시험",parts:[["reading",24],["hunum",24],["find",2]],pass:35,
+      note:"보기에서 고르는 방식이에요. 필순 문항은 '훈음 보고 한자 찾기'로 대신해요."}},
+  "7":{key:"7",short:"7급",title:"대한민국한자검정 7급 · 150자",themes:THEMES7,
+    chars:[...parse(RAW8).map(c=>({...c,t:0})),...parse(RAW7)],seedFrom:"8",
+    extra:["infer","anto","meaning","idiom","complete"],
+    exam:{name:"7급 모의시험",parts:[["reading",24],["hunum",22],["infer",12],["anto",2],["meaning",4],["idiom",2],["complete",2],["find",2]],pass:49,
+      note:"실제 시험: 70문항 · 60분 · 49문항 이상 합격. 유형은 독음 24, 훈음 22, 추론 10, 반의어 2, 뜻풀이 4, 사자성어 2, 완성형 2, 독해 2, 필순 2예요. 앱에서는 독해 2문항을 추론으로, 필순 2문항을 '훈음 보고 한자 찾기'로 대신해요."}}
+};
+
+/* ---------- 저장 ---------- */
+const INT=[0,1,3,7,14,30];
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>dstr(new Date());
+const addDays=(n)=>{const d=new Date();d.setDate(d.getDate()+n);return dstr(d)};
+const mem={};
+const load=(k,def)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):def}catch{return mem[k]??def}};
+const save=(k,v)=>{mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+
+let levelKey=load('sowon-level','7');if(!LEVELS[levelKey])levelKey='8';
+let L,S;
+const skey=()=>'sowon-hanja-v2-'+levelKey;
+function useLevel(k){levelKey=k;save('sowon-level',k);L=LEVELS[k];S=load(skey(),null);
+  if(!S){S={cards:{},days:{},exams:[],newPerDay:k==='7'?3:5,newOn:{}};
+    /* 7급을 처음 열면 8급 50자는 '이미 배운 한자'로 넣고 2주에 걸쳐 나눠 복습 */
+    if(L.seedFrom)L.chars.filter(c=>c.t===0).forEach((c,i)=>{S.cards[c.h]={box:2,due:addDays(1+i%14),right:0,wrong:0}});
+    persist()}
+  S.newOn=S.newOn||{}}
+const persist=()=>save(skey(),S);
+const C=h=>S.cards[h]||(S.cards[h]={box:0,due:'',right:0,wrong:0});
+const seen=h=>!!S.cards[h]&&S.cards[h].box>0;
+
+/* ---------- 도우미 ---------- */
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* ---------- 아이 이름: 누구나 쓸 수 있게 이름을 바꿀 수 있다 ---------- */
+/* 받침이 있으면 '소원이의/소원아', 없으면 '지우의/지우야' */
+const hasB=w=>{const c=w.charCodeAt(w.length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28>0};
+const cleanName=v=>String(v||'').replace(/[<>"'&]/g,'').trim().slice(0,8);
+let kid=cleanName(load('hanja-kid',''));
+const kidSub=()=>kid?kid+(hasB(kid)?'이':''):'';            /* 소원이 / 지우 */
+const kidCall=()=>kid?kid+(hasB(kid)?'아':'야'):'';          /* 소원아 / 지우야 */
+const appName=()=>kid?kidSub()+'의 한자여행':'나의 한자여행';
+function setKid(v){kid=cleanName(v);save('hanja-kid',kid);document.title=appName()}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let voices=[];
+try{const ld=()=>{voices=speechSynthesis.getVoices()};ld();speechSynthesis.addEventListener('voiceschanged',ld)}catch{}
+function speak(t){try{const s=speechSynthesis;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.8;const v=voices.filter(v=>/^ko/i.test(v.lang));if(v.length)u.voice=v.find(x=>x.localService)||v[0];s.speak(u)}catch{}}
+function markDay(){const t=today();S.days[t]=(S.days[t]||0)+1}
+const levelSet=()=>new Set(L.chars.map(c=>c.h));
+function inLevelWords(){const set=levelSet(),out=[];L.chars.forEach(c=>c.words.forEach(w=>{if([...w.wh].every(ch=>set.has(ch))&&!out.some(o=>o.wh===w.wh))out.push({...w,c:c.h})}));return out}
+
+/* 아이콘: 같은 굵기의 둥근 선 SVG */
+const ICON={
+  rabbit:'<path d="M9 9C8 5 8 2 9.5 2S11 6 11 9"/><path d="M13 9c0-3 .5-7 2-7s1.5 3 .5 7"/><circle cx="12" cy="14.5" r="6"/>',
+  pencil:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',
+  exam:'<rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 3h6v3H9z"/><path d="M9 13l2 2 4-4"/>',
+  again:'<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/>',
+  map:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
+  chart:'<path d="M5 20V11M12 20V5M19 20v-7"/>',
+  sound:'<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6"/>',
+  home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
+  palette:'<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 0 0 4-4c0-4.5-4-8-9-8z"/><circle cx="7.5" cy="11" r=".8"/><circle cx="10" cy="7" r=".8"/><circle cx="15" cy="7.5" r=".8"/>',
+  star:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
+  sprout:'<path d="M12 21v-9"/><path d="M12 12C12 8 9 6 5 6c0 4 3 6 7 6z"/><path d="M12 14c0-3 2.5-5 6-5 0 3.5-2.5 5-6 5z"/>',
+  tap:'<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M12 10.5a1.5 1.5 0 0 1 3 0V12a1.5 1.5 0 0 1 3 0v3a6 6 0 0 1-6 6h-1a5 5 0 0 1-4.2-2.3L4.5 15a1.5 1.5 0 0 1 2.4-1.8L9 15"/>'
+};
+const ic=(n,label)=>`<svg class="i" viewBox="0 0 24 24" ${label?`role="img" aria-label="${label}"`:'aria-hidden="true"'}>${ICON[n]}</svg>`;
+const SKINS=[["carrot","토끼와 당근",["#FFF7EC","#C4540F","#FFE3C7"]],["meadow","봄 들판",["#EEF6FF","#277A4C","#DCF1E2"]],["petal","파스텔 분홍",["#FFF3F6","#C2466F","#FFE0EA"]]];
+function applySkin(k){if(!SKINS.some(x=>x[0]===k))k='carrot';document.documentElement.dataset.skin=k;save('sowon-skin',k)}
+function skinPicker(){return `<div class="skins">${SKINS.map(([k,n,c])=>`<button class="skin ${document.documentElement.dataset.skin===k?'on':''}" data-skin="${k}"><span class="dots">${c.map(x=>`<i style="background:${x};box-shadow:0 0 0 1px #0002"></i>`).join('')}</span>${n}</button>`).join('')}</div>`}
+function bindSkins(after){app.querySelectorAll('[data-skin]').forEach(b=>b.onclick=()=>{applySkin(b.dataset.skin);after()})}
+function confetti(){
+  try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch{}
+  const cs=getComputedStyle(document.documentElement),cols=[cs.getPropertyValue('--pri'),cs.getPropertyValue('--item'),cs.getPropertyValue('--ear'),'#ffd76e'];
+  const box=document.createElement('div');box.className='confetti';box.setAttribute('aria-hidden','true');
+  for(let i=0;i<30;i++){const t=document.createElement('i');t.style.cssText=`left:${Math.random()*100}%;background:${cols[i%cols.length]};animation-delay:${(Math.random()*.9).toFixed(2)}s;animation-duration:${(2.2+Math.random()*1.6).toFixed(2)}s`;box.appendChild(t)}
+  document.body.appendChild(box);setTimeout(()=>box.remove(),5000);
+}
+const topBar=(i,n)=>`<div class="top"><button class="ibtn" id="bk" aria-label="홈으로">${ic('home')}</button><div class="bar" aria-hidden="true"><i style="width:${i/n*100}%"></i></div><b class="cnt">${Math.min(i+1,n)}/${n}</b></div>`;
+
+/* 토끼: mood = '' | 'happy' | 'cheer'(만세) | 'sad', cls = 'sm' | 'big' | 'hop'. 소품은 테마에 따라 당근·꽃·하트 */
+function rabbit(mood='',cls=''){
+  const mouth=mood==='sad'?'M58 92 Q65 87 72 92':'M57 89 Q65 97 73 89';
+  const arms=mood==='cheer'?'<ellipse cx="30" cy="98" rx="8" ry="14" transform="rotate(-38 30 98)" fill="#fff" stroke="var(--furLine)" stroke-width="2"/><ellipse cx="100" cy="98" rx="8" ry="14" transform="rotate(38 100 98)" fill="#fff" stroke="var(--furLine)" stroke-width="2"/>':'';
+  const eye=mood==='happy'||mood==='cheer'?'<path d="M45 74 q5 -6 10 0 M75 74 q5 -6 10 0" stroke="#3a2a22" stroke-width="3" fill="none" stroke-linecap="round"/>':'<circle cx="50" cy="74" r="4.5" fill="#3a2a22"/><circle cx="80" cy="74" r="4.5" fill="#3a2a22"/><circle cx="51.5" cy="72.5" r="1.4" fill="#fff"/><circle cx="81.5" cy="72.5" r="1.4" fill="#fff"/>';
+  const sk=document.documentElement.dataset.skin;
+  const item=sk==='meadow'?'<path d="M104 136V114" stroke="#6FAE5A" stroke-width="3" stroke-linecap="round"/><path d="M104 128q-9-2-10-10q9 1 10 10z" fill="#6FAE5A"/><circle cx="104" cy="108" r="5" fill="#FFC93C"/><circle cx="98" cy="106" r="4" fill="#FFE08A"/><circle cx="110" cy="106" r="4" fill="#FFE08A"/><circle cx="104" cy="101" r="4" fill="#FFE08A"/>'
+    :sk==='petal'?'<path d="M104 134c-12-8-16-14-16-19a6 6 0 0 1 16-3a6 6 0 0 1 16 3c0 5-4 11-16 19z" fill="#B7A3EE"/>'
+    :'<path d="M96 110l14 22-6 3-12-22z" fill="#F28C3A"/><path d="M98 108l-4-8M100 107l2-9M102 109l6-6" stroke="#6FAE5A" stroke-width="3" stroke-linecap="round"/>';
+  return `<svg class="rab ${cls}" viewBox="0 0 130 150" aria-hidden="true"><ellipse cx="65" cy="144" rx="36" ry="5" fill="var(--shadow)"/>
+  <ellipse cx="45" cy="32" rx="11" ry="29" fill="#fff" stroke="var(--furLine)" stroke-width="2" transform="rotate(-10 45 32)"/><ellipse cx="45" cy="34" rx="5" ry="20" fill="var(--ear)" transform="rotate(-10 45 34)"/>
+  <ellipse cx="85" cy="32" rx="11" ry="29" fill="#fff" stroke="var(--furLine)" stroke-width="2" transform="rotate(12 85 32)"/><ellipse cx="85" cy="34" rx="5" ry="20" fill="var(--ear)" transform="rotate(12 85 34)"/>
+  <ellipse cx="65" cy="118" rx="33" ry="25" fill="#fff" stroke="var(--furLine)" stroke-width="2"/>
+  <circle cx="65" cy="79" r="33" fill="#fff" stroke="var(--furLine)" stroke-width="2"/>
+  ${eye}<ellipse cx="43" cy="87" rx="6" ry="4" fill="var(--ear)"/><ellipse cx="87" cy="87" rx="6" ry="4" fill="var(--ear)"/>
+  <path d="${mouth}" stroke="#3a2a22" stroke-width="2.5" fill="none" stroke-linecap="round"/>${mood==='cheer'?arms:item}</svg>`;
+}
+
+/* ---------- 오늘의 계획 ---------- */
+function plan(){
+  const t=today();
+  const due=L.chars.filter(c=>seen(c.h)&&S.cards[c.h].due<=t).slice(0,15);
+  const learnedToday=S.newOn[t]||0;
+  const fresh=L.chars.filter(c=>!seen(c.h)).slice(0,Math.max(0,S.newPerDay-learnedToday));
+  return{due,fresh};
+}
+const stats=()=>{let m=0,l=0;L.chars.forEach(c=>{const b=S.cards[c.h]?.box||0;if(b>=3)m++;else if(b>0)l++});return{m,l,n:L.chars.length}};
+
+/* ---------- 홈 ---------- */
+function home(msg){
+  const {due,fresh}=plan(),st=stats();
+  const list=[...fresh,...due],total=list.length,t=today();
+  const chips=list.slice(0,6).map(c=>`<span class="chip hz">${c.h}</span>`).join('')+(total>6?`<span class="chip more">+${total-6}</span>`:'');
+  const days=[];let dayN=0;for(let i=13;i>=0;i--){const k=addDays(-i),on=!!S.days[k];if(on)dayN++;days.push(`<div class="st ${on?'on':''} ${k===t?'today':''}" aria-label="${k}${on?' 공부함':''}">${k===t?'오늘':+k.slice(8)}</div>`)}
+  const wrongN=L.chars.filter(c=>{const x=S.cards[c.h];return x&&x.wrong>0&&x.box<3}).length;
+  const opts=Object.entries(LEVELS).map(([k,v])=>`<option value="${k}" ${k===levelKey?'selected':''}>${v.short}</option>`).join('');
+  app.innerHTML=`<header><div class="logo">${ic('rabbit')}</div><h1>${esc(appName())}<small>${esc(L.title)}</small></h1><button class="ibtn" id="skin" aria-label="꾸미기">${ic('palette')}</button><select id="lv" aria-label="급수 선택">${opts}</select></header>
+  <section class="hero"><div>
+    <p>${total?'토끼와 떠나는 오늘의 여행':'오늘 여행 끝!'}</p>
+    <h2>${total?`오늘 만날 한자<br><em>${total}개</em>`:'내일 또<br>만나요'}</h2>
+    <p style="margin-top:4px">${total?`새 친구 ${fresh.length} · 다시 만날 친구 ${due.length}`:'연습 문제로 더 놀아도 좋아요.'}</p></div>
+    <div><div class="bubble">${esc(msg||(kid?kidCall()+', 같이 가자!':'같이 가자!'))}</div>${rabbit('happy')}</div>
+    ${total?`<div class="chips" aria-label="오늘 만날 한자">${chips}</div>`:''}
+    <button class="pri" id="go">${total?'오늘 여행 떠나기':'연습 문제 놀이'}</button></section>
+  <div class="weekhead"><span>2주 발자국 도장</span><span>${dayN}일 공부했어요</span></div>
+  <div class="stamps" aria-label="최근 2주 도장판">${days.join('')}</div>
+  <div class="weekhead"><span>자신 있는 한자 ${st.m}자 · 익히는 중 ${st.l}자</span><span>${st.n}자</span></div>
+  <div class="bar" aria-hidden="true" style="margin-top:0"><i style="width:${st.m/st.n*100}%"></i></div>
+  <div class="sec">한자 놀이터</div>
+  <div class="tiles">
+    <button class="tile" id="t-quiz"><span class="ic">${ic('pencil')}</span><strong>연습 문제</strong><span class="s">10문제 · 바로 확인</span></button>
+    <button class="tile" id="t-exam"><span class="ic">${ic('exam')}</span><strong>모의시험</strong><span class="s">진짜 시험처럼 풀어 보기</span></button>
+    <button class="tile" id="t-wrong"><span class="ic">${ic('again')}</span><strong>다시 볼 한자</strong><span class="s">${wrongN?wrongN+'자가 기다려요':'아직 없어요'}</span></button>
+    <button class="tile" id="t-theme"><span class="ic">${ic('map')}</span><strong>주제별 한자길</strong><span class="s">${L.themes.length}개의 작은 여행</span></button>
+  </div>
+  <button class="sub wide" id="t-parent">${ic('chart')}보호자 화면</button>`;
+  $('#lv').onchange=e=>{useLevel(e.target.value);home()};
+  $('#skin').onclick=skinScreen;
+  $('#go').onclick=()=>total?study(list,'오늘의 여행',true):quiz();
+  $('#t-quiz').onclick=()=>quiz();
+  $('#t-exam').onclick=()=>examIntro();
+  $('#t-wrong').onclick=()=>{const w=L.chars.filter(c=>{const x=S.cards[c.h];return x&&x.wrong>0&&x.box<3});w.length?study(shuffle(w),'다시 볼 한자'):home('틀린 한자가 아직 없어요!')};
+  $('#t-theme').onclick=themes;
+  $('#t-parent').onclick=parent;
+  const sb=$('.stamps');sb.scrollLeft=sb.scrollWidth;
+  window.scrollTo(0,0);
+}
+
+function skinScreen(){
+  app.innerHTML=`<div class="top"><button class="ibtn" id="bk" aria-label="홈으로">${ic('home')}</button><b>꾸미기</b></div>
+  <div class="card"><div style="margin:0 auto">${rabbit('happy')}</div><p class="q">마음에 드는 색을 골라 봐!</p>${skinPicker()}</div>`;
+  $('#bk').onclick=()=>home();
+  bindSkins(skinScreen);
+}
+
+function themes(){
+  app.innerHTML=`<div class="top"><button class="ibtn" id="bk" aria-label="홈으로">${ic('home')}</button><b>주제별 한자길 · ${L.themes.length}개의 작은 여행</b></div>
+  <div class="tiles">${L.themes.map((t,i)=>{const cs=L.chars.filter(c=>c.t===i),m=cs.filter(c=>(S.cards[c.h]?.box||0)>=3).length;
+    return `<button class="tile" data-i="${i}"><span class="s">여행 ${i+1}</span><strong>${esc(t)}</strong><span class="hz" style="font-size:19px;letter-spacing:2px">${cs.slice(0,5).map(c=>c.h).join('')}${cs.length>5?'…':''}</span><span class="s">${m} / ${cs.length}자</span><div class="bar"><i style="width:${m/cs.length*100}%"></i></div></button>`}).join('')}</div>`;
+  $('#bk').onclick=()=>home();
+  app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>study(L.chars.filter(c=>c.t===+b.dataset.i),L.themes[+b.dataset.i]));
+  window.scrollTo(0,0);
+}
+
+/* ---------- 카드 공부: 카드를 눌러 뒤집고, 스스로 채점 ---------- */
+function study(list,title,isToday){
+  let q=[...list],i=0,again=new Set(),knew=0,total=list.length;
+  const t=today();
+  function show(){
+    if(i>=q.length)return done();
+    const c=q[i],isNew=!seen(c.h),retry=again.has(c.h);
+    app.innerHTML=`${topBar(i,q.length)}
+    <div class="talk">${rabbit(retry?'':'happy','sm')}<div class="bubble">${retry?'한 번 더 만났네! 이번엔 기억날까?':isNew?'새 친구야! 무슨 뜻, 무슨 소리일까?':'다시 만났네! 소리 내어 말해 볼까?'}</div></div>
+    <div class="flip" id="card" role="button" tabindex="0" aria-label="카드 뒤집기">
+      <div class="flip-in">
+        <div class="face front card"><span class="tag">${esc(title)}${isNew?' · 새 친구':''}</span><div class="big hz">${c.h}</div><div class="hint">${ic('tap')}카드를 톡! 눌러 봐</div></div>
+        <div class="face back card"><div class="mini hz">${c.h}</div>
+          <div class="hun">${esc(c.hun)} <b>${esc(c.eum)}</b> <button class="ibtn spk" id="say" aria-label="뜻과 소리 듣기">${ic('sound')}</button></div>
+          ${c.note?`<div class="note">${esc(c.note)}</div>`:''}
+          <div class="words">${c.words.map((w,k)=>`<div class="word"><span><span class="hz">${w.wh}</span><span class="rd">${esc(w.r)}</span></span><button data-k="${k}" aria-label="${esc(w.r)} 듣기">${ic('sound')}</button></div>`).join('')}</div>
+        </div>
+      </div>
+    </div>
+    <div class="row off" id="grade"><button class="sub" id="no" disabled>${ic('sprout')}아직 몰라</button><button class="pri" id="yes" disabled>${ic('star')}나 알아!</button></div>`;
+    $('#bk').onclick=()=>home();
+    const card=$('#card');
+    const flip=()=>{card.classList.toggle('on');$('#grade').classList.remove('off');$('#yes').disabled=$('#no').disabled=false};
+    card.onclick=flip;
+    card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}};
+    /* 음성은 스피커 버튼을 눌렀을 때만 나온다 */
+    $('#say').onclick=e=>{e.stopPropagation();speak(c.hun+' '+c.eum)};
+    app.querySelectorAll('[data-k]').forEach(b=>b.onclick=e=>{e.stopPropagation();speak(c.words[+b.dataset.k].r)});
+    $('#yes').onclick=()=>grade(c,true);$('#no').onclick=()=>grade(c,false);
+    window.scrollTo(0,0);
+  }
+  function grade(c,ok){
+    const x=C(c.h),wasNew=x.box===0;
+    if(wasNew&&isToday)S.newOn[t]=(S.newOn[t]||0)+1;
+    if(!again.has(c.h)){
+      if(ok){x.box=Math.min(x.box+1,5);x.right++;knew++}else{x.box=1;x.wrong++}
+      x.due=addDays(INT[x.box]);
+    }
+    if(!ok&&!again.has(c.h)){again.add(c.h);q.push(c)}
+    markDay();persist();i++;show();
+  }
+  function done(){
+    const all=knew===total,half=knew*2>=total;
+    app.innerHTML=`<div class="card result">${rabbit(all?'cheer':'happy','big hop')}
+    <p class="muted" style="margin:0">오늘의 여행 완료</p>
+    <h2>${all?esc(kid?kidSub()+', 정말 잘했어!':'정말 잘했어!'):half?'잘했어! 많이 알고 있네!':'끝까지 해냈어!'}</h2>
+    <p class="q">${total}자 중 <b>${knew}자</b>를 바로 알았어요.${again.size?`<br>아직 모르는 ${again.size}자는 내일 다시 만나요.`:'<br>하나도 안 틀렸어!'}</p>
+    <button class="pri" id="h">${ic('home')}여행 지도 보기</button><button class="sub" id="qz">${ic('pencil')}연습 문제로 확인하기</button></div>`;
+    if(half)confetti();
+    $('#h').onclick=()=>home(all?'오늘 완벽했어!':'잘했어! 헷갈린 건 내일 또 보자.');
+    $('#qz').onclick=()=>quiz();
+    window.scrollTo(0,0);
+  }
+  show();
+}
+
+/* ---------- 문제 만들기 ---------- */
+function makeQ(type,c,pool,words){
+  const others=shuffle(L.chars.filter(o=>o.h!==c.h));
+  if(type==='hunum'){
+    const opts=shuffle([c,...others.slice(0,3)]);
+    return{prompt:'이 한자의 뜻과 소리는?',big:c.h,bigHz:true,opts:opts.map(o=>o.hun+' '+o.eum),ans:opts.indexOf(c),c:c.h};
+  }
+  if(type==='find'){
+    const opts=shuffle([c,...others.slice(0,3)]);
+    return{prompt:`'${c.hun} ${c.eum}'에 알맞은 한자는?`,big:'',opts:opts.map(o=>o.h),optHz:true,ans:opts.indexOf(c),c:c.h};
+  }
+  /* reading */
+  const w=words.find(x=>x.c===c.h)||words[0];
+  const same=shuffle(words.filter(x=>x.r!==w.r&&x.r.length===w.r.length)).map(x=>x.r);
+  const uniq=[...new Set(same)].slice(0,3);
+  const opts=shuffle([w.r,...uniq]);
+  return{prompt:'이 낱말은 어떻게 읽을까?',big:w.wh,bigHz:true,opts,ans:opts.indexOf(w.r),c:w.c,say:w.r};
+}
+
+/* 7급 추가 유형: 추론·반의어·뜻풀이·사자성어·완성형 */
+const pickN=(a,n,not)=>shuffle(a.filter(x=>x!==not)).slice(0,n);
+function genExtra(type,i){
+  const set=levelSet();
+  if(type==='infer'){const [s,a]=INFER[i%INFER.length];const opts=shuffle([a,...pickN([...new Set(INFER.map(x=>x[1]))],3,a)]);
+    return{prompt:s.replace('( )','(  ?  )')+'  알맞은 한자어는?',big:'',opts,optHz:true,ans:opts.indexOf(a),c:[...a].find(ch=>set.has(ch))}}
+  if(type==='anto'){const p=ANTO[i%ANTO.length],[x,y]=[...p];const ask=Math.random()<.5?[x,y]:[y,x];
+    const opts=shuffle([ask[1],...pickN(L.chars.map(c=>c.h).filter(h=>h!==ask[0]),3,ask[1])]);
+    return{prompt:`'${ask[0]}'과 뜻이 반대(상대)되는 한자는?`,big:ask[0],bigHz:true,opts,optHz:true,ans:opts.indexOf(ask[1]),c:ask[1]}}
+  if(type==='meaning'){const [w,m]=MEAN[i%MEAN.length];const opts=shuffle([w,...pickN(MEAN.map(x=>x[0]),3,w)]);
+    return{prompt:`'${m}'이라는 뜻의 한자어는?`,big:'',opts,optHz:true,ans:opts.indexOf(w),c:w[0]}}
+  if(type==='idiom'){const [w,r]=IDIOMS[i%IDIOMS.length];const k=Math.floor(Math.random()*4),ch=w[k];
+    const opts=shuffle([ch,...pickN(L.chars.map(c=>c.h),3,ch)]);
+    return{prompt:`사자성어 '${r}'의 빈칸에 알맞은 한자는?`,big:[...w].map((x,j)=>j===k?'□':x).join(''),bigHz:true,opts,optHz:true,ans:opts.indexOf(ch),c:ch,say:r}}
+  /* complete: 낱말 한 글자 비우기 */
+  const words=inLevelWords().filter(w=>w.wh.length>=2);const w=words[i%words.length]||words[0];const k=Math.floor(Math.random()*w.wh.length),ch=w.wh[k];
+  const opts=shuffle([ch,...pickN(L.chars.map(c=>c.h),3,ch)]);
+  return{prompt:`'${w.r}'이 되도록 빈칸에 알맞은 한자는?`,big:[...w.wh].map((x,j)=>j===k?'□':x).join(''),bigHz:true,opts,optHz:true,ans:opts.indexOf(ch),c:ch,say:w.r};
+}
+
+function runQuestions(qs,{title,instant,onEnd}){
+  let i=0,ans=[];
+  function show(){
+    if(i>=qs.length)return onEnd(ans);
+    const q=qs[i];
+    app.innerHTML=`${topBar(i,qs.length)}
+    <div class="card"><span class="tag">${esc(title)}</span><p class="q">${esc(q.prompt)}</p>${q.big?`<div class="qbig ${q.bigHz?'hz':''}">${esc(q.big)}</div>`:''}</div>
+    <div class="choices">${q.opts.map((o,k)=>`<button data-k="${k}" class="${q.optHz?'hz':''}">${esc(o)}</button>`).join('')}</div><div id="fb" style="margin-top:14px"></div>`;
+    $('#bk').onclick=()=>home();
+    app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>pick(+b.dataset.k));
+    window.scrollTo(0,0);
+  }
+  function pick(k){
+    const q=qs[i],ok=k===q.ans;ans.push({q,k,ok});
+    if(!instant){i++;return show()}
+    const bs=app.querySelectorAll('[data-k]');bs.forEach(b=>b.disabled=true);
+    bs[q.ans].classList.add('ok');if(!ok)bs[k].classList.add('no');
+    const c=L.chars.find(x=>x.h===q.c);
+    $('#fb').innerHTML=`<div class="panel fb">${rabbit(ok?'cheer':'sad','sm')}<div><b>${ok?'맞았어! 정말 잘했어!':'괜찮아, 이제 알았지?'}</b><br>정답 <span class="ans ${q.optHz?'hz':''}">${esc(q.opts[q.ans])}</span>${q.say?` ${esc(q.say)}`:''}<br><span class="muted"><span class="hz">${c.h}</span> ${esc(c.hun)} ${esc(c.eum)}</span></div><button class="ibtn spk" id="fs" aria-label="듣기">${ic('sound')}</button></div><button class="pri" id="nx" style="width:100%">다음</button>`;
+    $('#fs').onclick=()=>speak(q.say||c.hun+' '+c.eum);
+    $('#nx').onclick=()=>{i++;show()};
+    $('#fb').scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+  show();
+}
+function record(ans){ans.forEach(a=>{const x=C(a.q.c);if(a.ok){x.right++}else{x.wrong++;x.box=1;x.due=addDays(1)}});markDay();persist()}
+
+function quiz(){
+  const pool0=L.chars.filter(c=>seen(c.h));
+  const pool=pool0.length>=4?pool0:L.chars;
+  const words=inLevelWords();
+  const base=shuffle(pool);
+  const types=['hunum','reading','find',...(L.extra||[])];let ei=Math.floor(Math.random()*50);
+  const qs=Array.from({length:10},(_,k)=>{const t=types[(k+Math.floor(k/base.length))%types.length];return L.extra&&L.extra.includes(t)?genExtra(t,ei++):makeQ(t,base[k%base.length],pool,words)});
+  runQuestions(qs,{title:'연습 문제',instant:true,onEnd:(ans)=>{record(ans);const n=ans.filter(a=>a.ok).length;
+    app.innerHTML=`<div class="card result">${rabbit(n>=7?'cheer':n>=5?'happy':'','big hop')}<p class="muted" style="margin:0">연습 문제 결과</p>
+    <div class="big-score">${n}<small>/10</small></div>
+    <p class="q">${n===10?'만점이야!':n>=7?'아주 잘했어!':'틀린 한자는 내일 카드로 다시 만나요.'}</p>
+    <button class="pri" id="h">${ic('home')}홈으로</button><button class="sub" id="again">${ic('again')}한 번 더</button></div>`;
+    if(n>=7)confetti();
+    $('#h').onclick=()=>home();$('#again').onclick=quiz;window.scrollTo(0,0)}});
+}
+
+function examIntro(){
+  const e=L.exam,tot=e.parts.reduce((s,p)=>s+p[1],0);
+  const last=S.exams.slice(-1)[0];
+  app.innerHTML=`<div class="top"><button class="ibtn" id="bk" aria-label="홈으로">${ic('home')}</button><b>${esc(e.name)}</b></div>
+  <div class="talk">${rabbit('','sm')}<div class="bubble">진짜 시험처럼 풀어 볼까? 다 풀고 나서 같이 확인하자!</div></div>
+  <div class="panel"><h3>${tot}문항 · ${e.pass}문항 맞히면 합격</h3><p class="muted">${esc(e.note)}</p>
+  <p class="muted">시험 중에는 정답을 바로 알려주지 않아요. 다 풀고 나서 함께 확인해요.</p>
+  ${last?`<p>지난 기록: ${last.date} · <b>${last.score}/${last.total}</b></p>`:''}
+  <button class="pri" id="st" style="width:100%">${ic('exam')}시험 시작</button></div>`;
+  $('#bk').onclick=()=>home();
+  $('#st').onclick=()=>{
+    const words=inLevelWords();let qs=[];
+    for(const [type,n] of e.parts){
+      if(type==='reading'){const ws=shuffle(words).slice(0,n);ws.forEach(w=>{const c=L.chars.find(x=>x.h===w.c);const q=makeQ('reading',c,L.chars,[w,...words.filter(x=>x!==w)]);qs.push(q)})}
+      else if(L.extra&&L.extra.includes(type)){const off=Math.floor(Math.random()*30);for(let j=0;j<n;j++)qs.push(genExtra(type,off+j))}
+      else shuffle(L.chars).slice(0,n).forEach(c=>qs.push(makeQ(type,c,L.chars,words)));
+    }
+    const t0=Date.now();
+    runQuestions(qs,{title:e.name,instant:false,onEnd:(ans)=>{
+      record(ans);const n=ans.filter(a=>a.ok).length,min=Math.round((Date.now()-t0)/60000),pass=n>=e.pass;
+      S.exams.push({date:today(),score:n,total:qs.length,min});persist();
+      const wrong=ans.filter(a=>!a.ok);
+      app.innerHTML=`<div class="card result">${rabbit(pass?'cheer':'','big hop')}<p class="muted" style="margin:0">${esc(e.name)} 결과 · ${min}분</p>
+      <div class="big-score">${n}<small>/${qs.length}</small></div>
+      <span class="pill ${pass?'pass':'fail'}">${pass?'합격 점수예요!':'합격까지 '+(e.pass-n)+'문항 더!'}</span></div>
+      ${wrong.length?`<div class="panel" style="margin-top:14px"><h3>틀린 문제 ${wrong.length}개</h3><ul class="wl">${wrong.map(a=>`<li>${a.q.big?`<span class="qb ${a.q.bigHz?'hz':''}">${esc(a.q.big)}</span>`:''}<div>${esc(a.q.prompt)}<br>정답 <span class="ans ${a.q.optHz?'hz':''}">${esc(a.q.opts[a.q.ans])}</span></div></li>`).join('')}</ul></div>`:''}
+      <button class="pri wide" id="h">${ic('home')}홈으로</button>`;
+      if(pass)confetti();
+      $('#h').onclick=()=>home(pass?'모의시험 합격 점수! 최고야!':'틀린 한자는 다시 볼 한자에 모아 뒀어.');
+      window.scrollTo(0,0);
+    }});
+  };
+}
+
+/* ---------- 보호자 ---------- */
+function parent(){
+  const st=stats();
+  const top=L.chars.map(c=>({c,x:S.cards[c.h]})).filter(o=>o.x&&o.x.wrong>0).sort((a,b)=>b.x.wrong-a.x.wrong).slice(0,5);
+  const dayN=Object.keys(S.days).length;
+  app.innerHTML=`<div class="top"><button class="ibtn" id="bk" aria-label="홈으로">${ic('home')}</button><b>보호자 화면</b></div>
+  <div class="panel"><h3>${esc(L.title)} 진도</h3><p>자신 있음 <b>${st.m}</b> · 익히는 중 <b>${st.l}</b> · 안 만남 <b>${st.n-st.m-st.l}</b> · 공부한 날 <b>${dayN}</b>일</p>
+  <div class="legend"><span><i style="background:var(--bg);box-shadow:0 0 0 1px var(--soft)"></i>안 만남</span><span><i style="background:var(--tint)"></i>익히는 중</span><span><i style="background:var(--pri)"></i>자신 있음(3번 이상 연속 기억)</span></div>
+  <div class="grid">${L.chars.map(c=>{const b=S.cards[c.h]?.box||0;return `<div class="cell hz ${b>=3?'b3':b>0?'b1':''}" title="${esc(c.hun+' '+c.eum)}">${c.h}</div>`}).join('')}</div></div>
+  <div class="panel"><h3>자주 틀리는 한자</h3>${top.length?`<table><tbody>${top.map(o=>`<tr><td class="hz" style="font-size:22px">${o.c.h}</td><td>${esc(o.c.hun+' '+o.c.eum)}</td><td class="n">틀림 ${o.x.wrong} · 맞음 ${o.x.right}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">아직 기록이 없어요.</p>'}</div>
+  <div class="panel"><h3>모의시험 기록</h3>${S.exams.length?`<table><tbody>${S.exams.slice(-8).reverse().map(e=>`<tr><td>${e.date}</td><td class="n">${e.score}/${e.total}</td><td class="n">${e.min??'-'}분</td></tr>`).join('')}</tbody></table>`:'<p class="muted">아직 없어요.</p>'}</div>
+  <div class="panel"><h3>이름</h3><p class="muted">앱 제목과 칭찬에 나오는 이름이에요. 성은 빼고 이름만 적어 주세요(예: 소원, 지우).</p><div class="seg"><input id="kn" class="nm" maxlength="8" value="${esc(kid)}" placeholder="이름" aria-label="아이 이름"><button id="kns">저장</button></div><p class="muted" id="knm"></p></div><div class="panel"><h3>꾸미기</h3>${skinPicker()}</div><div class="panel"><h3>하루 새 한자 수</h3><div class="seg">${[3,5,7].map(n=>`<button data-n="${n}" class="${S.newPerDay===n?'on':''}">${n}자</button>`).join('')}</div></div>
+  <div class="panel"><h3>기기 옮기기 · 백업</h3><p class="muted">기록은 이 기기의 이 브라우저에만 저장돼요. iPhone과 iPad 사이에 옮기려면 백업 코드를 복사해서 다른 기기의 같은 화면에 붙여넣으세요.</p>
+  <div class="seg"><button id="cp">백업 코드 복사</button></div><p class="muted" id="cpm"></p>
+  <textarea id="imp" placeholder="다른 기기에서 복사한 백업 코드를 여기에 붙여넣기"></textarea>
+  <div class="seg" style="margin-top:8px"><button id="ld">백업 불러오기</button><button id="rs">기록 초기화</button></div><p class="muted" id="ldm"></p></div>`;
+  $('#bk').onclick=()=>home();
+  app.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{S.newPerDay=+b.dataset.n;persist();parent()});bindSkins(parent);
+  $('#kns').onclick=()=>{setKid($('#kn').value);$('#knm').textContent=kid?`'${appName()}'으로 바꿨어요.`:'이름을 지웠어요.'};
+  const code=()=>btoa(unescape(encodeURIComponent(JSON.stringify({v:2,level:levelKey,S,kid}))));
+  $('#cp').onclick=async()=>{const c=code();try{await navigator.clipboard.writeText(c);$('#cpm').textContent='복사했어요. 다른 기기에서 붙여넣으세요.'}catch{$('#imp').value=c;$('#imp').select();$('#cpm').textContent='아래 칸의 코드를 길게 눌러 복사하세요.'}};
+  $('#ld').onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('#imp').value.trim()))));if(!o||o.v!==2||!LEVELS[o.level]||typeof o.S!=='object'||!o.S.cards)throw 0;levelKey=o.level;save('sowon-level',levelKey);L=LEVELS[levelKey];S=o.S;S.newOn=S.newOn||{};persist();if(typeof o.kid==='string'&&o.kid)setKid(o.kid);$('#ldm').textContent='불러왔어요!';setTimeout(()=>home('기록을 옮겨 왔어요!'),700)}catch{$('#ldm').textContent='코드가 올바르지 않아요. 전체를 다시 복사해 주세요.'}};
+  let arm=false;$('#rs').onclick=()=>{if(!arm){arm=true;$('#rs').textContent='한 번 더 누르면 지워져요';return}S={cards:{},days:{},exams:[],newPerDay:S.newPerDay,newOn:{}};persist();home('처음부터 다시 시작!')};
+}
+
+function askName(){
+  app.innerHTML=`<div class="card" style="margin-top:8vh">${rabbit('happy','big')}<h2 style="margin:0">안녕! 나는 토끼야.</h2><p class="q">같이 한자 여행을 떠날 친구의<br>이름을 알려 줄래?</p>
+  <input id="nm" class="nm" maxlength="8" placeholder="이름 (예: 소원)" aria-label="이름" autocomplete="off">
+  <button class="pri" id="nm-ok">${ic('star')}여행 시작하기</button><button class="sub" id="nm-skip">나중에 할게요</button></div>`;
+  const go=()=>{setKid($('#nm').value);save('hanja-kid-asked',1);home(kid?`반가워, ${kidCall()}!`:'')};
+  $('#nm-ok').onclick=go;$('#nm').onkeydown=e=>{if(e.key==='Enter')go()};
+  $('#nm-skip').onclick=()=>{save('hanja-kid-asked',1);home()};
+}
+applySkin(load('sowon-skin','carrot'));useLevel(levelKey);document.title=appName();
+if(!kid&&!load('hanja-kid-asked',0))askName();else home();
+}
+</script>
+</body>
+</html>
